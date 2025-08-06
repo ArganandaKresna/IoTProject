@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Sensor Neomorfik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #E0E5EC;
+        }
+        .neo-card {
+            border-radius: 20px;
+            background: #E0E5EC;
+            box-shadow: 9px 9px 16px #a3b1c6, -9px -9px 16px #ffffff;
+            transition: all 0.3s ease-in-out;
+        }
+        .neo-card-inset {
+            border-radius: 20px;
+            background: #E0E5EC;
+            box-shadow: inset 7px 7px 15px #a3b1c6, inset -7px -7px 15px #ffffff;
+        }
+        .status-dot {
+            transition: background-color 0.5s ease;
+        }
+        .icon-path-red {
+            fill: #ef4444; /* red-500 */
+        }
+        .icon-path-blue {
+            fill: #3b82f6; /* blue-500 */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md mx-auto">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-700">Dasbor Sensor</h1>
+            <p class="text-gray-500">Data Real-time dari ESP32</p>
+
+            <div class="mt-4 flex items-center justify-center space-x-2">
+                <div id="status-dot" class="w-3 h-3 rounded-full bg-red-500 status-dot"></div>
+                <span id="status-text" class="font-medium text-sm text-red-500">Terputus</span>
+            </div>
+        </header>
+
+        <main class="space-y-6">
+            <div class="neo-card p-6">
+                <div class="flex items-center space-x-4">
+                    <div class="neo-card-inset p-3">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24">
+                            <path class="icon-path-red" d="M12 11.5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-5 0v-4a2.5 2.5 0 0 1 2.5-2.5M12 4v7.5M15 6.5a3 3 0 0 0-3-3 3 3 0 0 0-3 3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-600">Suhu</h2>
+                        <p class="text-sm text-gray-500">Temperatur Udara Saat Ini</p>
+                    </div>
+                </div>
+                <div id="temp-display" class="neo-card-inset mt-4 p-6 text-center">
+                    <span id="temperature" class="text-5xl font-bold text-gray-800">-.-</span>
+                    <span class="text-2xl font-medium text-gray-600 align-top">°C</span>
+                    <p id="temp-timestamp" class="text-xs text-gray-400 mt-2">-</p>
+                </div>
+            </div>
+
+            <div class="neo-card p-6">
+                <div class="flex items-center space-x-4">
+                    <div class="neo-card-inset p-3">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-600">Tekanan</h2>
+                        <p class="text-sm text-gray-500">Tekanan Atmosfer Saat Ini</p>
+                    </div>
+                </div>
+                <div id="pressure-display" class="neo-card-inset mt-4 p-6 text-center">
+                    <span id="pressure" class="text-5xl font-bold text-gray-800">----</span>
+                    <span class="text-xl font-medium text-gray-600 align-baseline">hPa</span>
+                    <p id="pressure-timestamp" class="text-xs text-gray-400 mt-2">-</p>
+                </div>
+            </div>
+
+            <div class="neo-card p-6">
+                <div class="flex items-center space-x-4">
+                    <div class="neo-card-inset p-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24">
+                            <path class="icon-path-blue" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.32 0L12 2.69zM12 15a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-600">Kelembapan</h2>
+                        <p class="text-sm text-gray-500">Kelembapan Udara Relatif</p>
+                    </div>
+                </div>
+                <div id="humidity-display" class="neo-card-inset mt-4 p-6 text-center">
+                    <span id="humidity" class="text-5xl font-bold text-gray-800">--</span>
+                    <span class="text-2xl font-medium text-gray-600 align-baseline">%</span>
+                    <p id="humidity-timestamp" class="text-xs text-gray-400 mt-2">-</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Konfigurasi MQTT ---
+        const broker = 'ws://broker.emqx.io:8083/mqtt'; // Gunakan port WebSocket
+        const topic = 'gacorbolo';
+        const options = {
+            clientId: 'web-dashboard-' + Math.random().toString(16).substr(2, 8),
+            username: 'topikserius',
+            password: 'gacorbolo',
+            clean: true,
+            reconnectPeriod: 1000,
+        };
+
+        // --- Elemen DOM ---
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const tempValue = document.getElementById('temperature');
+        const pressureValue = document.getElementById('pressure');
+        const humidityValue = document.getElementById('humidity'); // [TAMBAHAN]
+        const tempDisplay = document.getElementById('temp-display');
+        const pressureDisplay = document.getElementById('pressure-display');
+        const humidityDisplay = document.getElementById('humidity-display'); // [TAMBAHAN]
+        const tempTimestamp = document.getElementById('temp-timestamp');
+        const pressureTimestamp = document.getElementById('pressure-timestamp');
+        const humidityTimestamp = document.getElementById('humidity-timestamp'); // [TAMBAHAN]
+
+
+        // --- Fungsi untuk update status visual ---
+        function updateStatus(color, text) {
+            statusDot.classList.remove('bg-red-500', 'bg-green-500', 'bg-yellow-500');
+            statusText.classList.remove('text-red-500', 'text-green-500', 'text-yellow-500');
+            statusDot.classList.add(`bg-${color}-500`);
+            statusText.classList.add(`text-${color}-500`);
+            statusText.textContent = text;
+        }
+
+        // --- Inisialisasi Klien MQTT ---
+        console.log('Mencoba menyambung ke MQTT broker...');
+        updateStatus('yellow', 'Menyambung...');
+        const client = mqtt.connect(broker, options);
+
+        // --- Event Handler MQTT ---
+        client.on('connect', () => {
+            console.log('Terhubung ke MQTT broker!');
+            updateStatus('green', 'Terhubung');
+            
+            client.subscribe(topic, (err) => {
+                if (!err) {
+                    console.log(`Berhasil berlangganan pada topik: ${topic}`);
+                } else {
+                    console.error('Gagal berlangganan:', err);
+                }
+            });
+        });
+
+        client.on('message', (receivedTopic, message) => {
+            console.log(`Pesan diterima pada topik ${receivedTopic}: ${message.toString()}`);
+
+            try {
+                const data = JSON.parse(message.toString());
+                
+                // [TAMBAHAN] Cek jika data kelembapan juga ada
+                if (data.temperatur !== undefined && data.tekanan !== undefined && data.kelembapan !== undefined) {
+                    const now = new Date();
+                    const timestamp = `Diperbarui: ${now.toLocaleTimeString('id-ID')}`;
+
+                    // Update nilai pada kartu
+                    tempValue.textContent = data.temperatur.toFixed(2);
+                    pressureValue.textContent = data.tekanan.toFixed(2);
+                    humidityValue.textContent = data.kelembapan.toFixed(1); // [TAMBAHAN]
+
+                    // Update timestamp untuk semua kartu
+                    tempTimestamp.textContent = timestamp;
+                    pressureTimestamp.textContent = timestamp;
+                    humidityTimestamp.textContent = timestamp; // [TAMBAHAN]
+
+                    // Beri efek visual saat data baru masuk
+                    tempDisplay.classList.add('neo-card');
+                    tempDisplay.classList.remove('neo-card-inset');
+                    pressureDisplay.classList.add('neo-card');
+                    pressureDisplay.classList.remove('neo-card-inset');
+                    humidityDisplay.classList.add('neo-card'); // [TAMBAHAN]
+                    humidityDisplay.classList.remove('neo-card-inset'); // [TAMBAHAN]
+                    
+                    setTimeout(() => {
+                        tempDisplay.classList.remove('neo-card');
+                        tempDisplay.classList.add('neo-card-inset');
+                        pressureDisplay.classList.remove('neo-card');
+                        pressureDisplay.classList.add('neo-card-inset');
+                        humidityDisplay.classList.remove('neo-card'); // [TAMBAHAN]
+                        humidityDisplay.classList.add('neo-card-inset'); // [TAMBAHAN]
+                    }, 200);
+
+                }
+            } catch (e) {
+                console.error('Gagal mem-parsing JSON:', e);
+            }
+        });
+
+        client.on('error', (err) => {
+            console.error('Koneksi MQTT error:', err);
+            updateStatus('red', 'Error');
+            client.end();
+        });
+
+        client.on('reconnect', () => {
+            console.log('Mencoba menyambung kembali...');
+            updateStatus('yellow', 'Menyambung...');
+        });
+
+        client.on('close', () => {
+            console.log('Koneksi MQTT ditutup.');
+            updateStatus('red', 'Terputus');
+        });
+
+    </script>
+</body>
+</html>
